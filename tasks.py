@@ -102,16 +102,23 @@ def criar_tarefas(agentes):
         context=[analise, compatibilidade],
     )
     consultoria = criar_tarefa_validada(
-        modelo=Consultoria,
-        description=(
-            'Com base nos requisitos e nas evidências do currículo original: {curriculo}, '
-            'proponha estudos e competências para as lacunas identificadas. '
-            'Não apresente recomendações como qualificações já adquiridas.' + REGRAS
-        ),
-        expected_output='Recomendações e plano de estudos priorizado.',
-        agent=agentes['consultor'],
-        context=[analise, compatibilidade],
-    )
+    modelo=Consultoria,
+    description=(
+        'Com base nos requisitos e nas evidências do currículo original: {curriculo}, '
+        'identifique as competências que o candidato ainda precisa desenvolver. '
+        'Priorize os requisitos obrigatórios não atendidos, seguidos dos desejáveis. '
+        'Recomende apenas estudos diretamente relacionados às lacunas da vaga. '
+        'Não recomende competências que o candidato já possui. '
+        'Apresente no máximo cinco recomendações. '
+        'Elabore um plano de estudos objetivo de até quatro semanas, '
+        'com atividades práticas e adequadas ao nível do candidato. '
+        'Não apresente recomendações como qualificações já adquiridas.'
+        + REGRAS
+    ),
+    expected_output='Até cinco recomendações e um plano de estudos de até quatro semanas.',
+    agent=agentes['consultor'],
+    context=[analise, compatibilidade],
+)
     revisao = criar_tarefa_validada(
         modelo=Revisao,
         description=(
