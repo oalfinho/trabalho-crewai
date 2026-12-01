@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent / '.env')
 os.environ.setdefault('CREWAI_DISABLE_TELEMETRY', 'true')
 os.environ.setdefault('OTEL_SDK_DISABLED', 'true')
+os.environ['CREWAI_TRACING_ENABLED'] = 'false'
 
 
 def obter_chave(nome: str) -> str:
