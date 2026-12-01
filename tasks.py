@@ -12,14 +12,18 @@ REGRAS = (
 def tarefa_pesquisa(agente):
     return Task(
         description=(
-            'Use a ferramenta buscar_vagas_reais para obter as páginas. '
-            'Selecione os índices relevantes para {cargo}, {empresa}, {localizacao}. '
-            'Priorize anúncios específicos em fontes oficiais; descarte páginas genéricas. '
-            'Não declare que uma vaga está aberta sem confirmação.' + REGRAS
+            'Use a ferramenta buscar_vagas_reais com confirmar=True. '
+            'Selecione os índices relevantes para {cargo}, '
+            '{empresa}, {localizacao}. '
+            'Priorize anúncios específicos em fontes oficiais. '
+            'Descarte páginas genéricas. '
+            'Retorne somente os índices separados por vírgulas. '
+            'Exemplo: 1,3,5. '
+            'Caso não encontre resultados relevantes, retorne NENHUM. '
+            'Não utilize JSON na resposta final.' + REGRAS
         ),
-        expected_output='Lista de índices reais das páginas relevantes e uma observação.',
+        expected_output='Índices separados por vírgulas ou NENHUM.',
         agent=agente,
-        output_pydantic=Pesquisa,
     )
 
 

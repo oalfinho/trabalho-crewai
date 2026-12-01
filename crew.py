@@ -1,4 +1,5 @@
 import json
+import re
 
 from crewai import Crew, Process
 
@@ -18,23 +19,65 @@ def obter_saida(tarefa, modelo):
 
 def pesquisar_oportunidades(cargo: str, empresa: str, localizacao: str,
                             modelo=None) -> list[VagaEncontrada]:
-    if not all(campo.strip() for campo in (cargo, empresa, localizacao)):
-        raise ValueError('Informe cargo, empresa e localização.')
 
-    ferramenta = FerramentaPesquisa(cargo=cargo, empresa=empresa, localizacao=localizacao)
+    if not all(campo.strip() for campo in (cargo, localizacao)):
+        raise ValueError('Informe cargo e localização.')
+
+    ferramenta = FerramentaPesquisa(
+        cargo=cargo,
+        empresa=empresa,
+        localizacao=localizacao
+    )
+
     pesquisador = criar_pesquisador(ferramenta, modelo)
     tarefa = tarefa_pesquisa(pesquisador)
-    equipe = Crew(agents=[pesquisador], tasks=[tarefa], process=Process.sequential,
-                  verbose=False, memory=False, cache=False)
-    equipe.kickoff(inputs={'cargo': cargo, 'empresa': empresa, 'localizacao': localizacao})
+
+    equipe = Crew(
+        agents=[pesquisador],
+        tasks=[tarefa],
+        process=Process.sequential,
+        verbose=False,
+        memory=False,
+        cache=False
+    )
+
+    equipe.kickoff(inputs={
+        'cargo': cargo,
+        'empresa': empresa or 'Qualquer empresa',
+        'localizacao': localizacao
+    })
 
     if ferramenta.resultados is None:
-        raise RuntimeError('O agente não conseguiu consultar a ferramenta de pesquisa.')
-    pesquisa = obter_saida(tarefa, Pesquisa)
+        raise RuntimeError(
+            'O agente não conseguiu consultar a ferramenta de pesquisa.'
+        )
+
+    if tarefa.output is None:
+        raise RuntimeError('O pesquisador não retornou uma resposta.')
+
+    resposta = tarefa.output.raw.strip()
+
+    if resposta.upper() == 'NENHUM':
+        return []
+
+    if not re.fullmatch(r'\d+(?:\s*,\s*\d+)*', resposta):
+        raise ValueError(f'Resposta inválida do pesquisador: {resposta}')
+
+    pesquisa = Pesquisa(
+        indices=[
+            int(numero.strip())
+            for numero in resposta.split(',')
+        ]
+    )
+
     vagas = ferramenta.resultados
     indices = dict.fromkeys(pesquisa.indices)
-    return [vagas[i - 1] for i in indices if 1 <= i <= len(vagas)]
 
+    return [
+        vagas[i - 1]
+        for i in indices
+        if 1 <= i <= len(vagas)
+    ]
 
 def analisar_curriculo(vaga: VagaEncontrada, curriculo: str, modelos=None) -> ResultadoAnalise:
     if not curriculo.strip():
@@ -57,6 +100,7 @@ def analisar_curriculo(vaga: VagaEncontrada, curriculo: str, modelos=None) -> Re
     analise, avaliacao, adaptacao, consultoria, revisao = [
         obter_saida(tarefa, tarefa.output_pydantic) for tarefa in tarefas
     ]
+    
     pontuacao = calcular_compatibilidade(analise, avaliacao, curriculo, fonte)
     if not revisao.curriculo_final.strip():
         revisao.aprovado = False
