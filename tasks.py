@@ -72,7 +72,10 @@ def criar_tarefas(agentes):
             'Analise a publicação selecionada: {vaga}. '
             'Extraia requisitos obrigatórios e desejáveis distintos. '
             'Para cada requisito, cite literalmente um trecho da publicação que o sustente. '
-            'Não presuma requisitos que não apareçam na fonte.' + REGRAS
+            'Não presuma requisitos que não apareçam na fonte.'
+            'Separe requisitos independentes em itens individuais. '
+            'Preserve alternativas quando a publicação utilizar a palavra ou. ' 
+            'Considere somente a vaga selecionada, ignorando anúncios relacionados. '+ REGRAS
         ),
         expected_output='Resumo, responsabilidades e requisitos com citações da fonte.',
         agent=agentes['analista'],
@@ -83,6 +86,9 @@ def criar_tarefas(agentes):
             'Compare cada requisito da análise, numerado a partir de 1, '
             'com o currículo original: {curriculo}. '
             'Cite literalmente uma evidência relevante do currículo para cada requisito atendido. '
+            'Considere também as competências demonstradas em projetos acadêmicos. '
+            'Não considere um requisito integralmente atendido com evidências apenas parciais. '
+            'Utilize evidências diretamente relacionadas ao requisito avaliado. '
             'Se não houver evidência, deixe o trecho vazio. Não calcule porcentagens.' + REGRAS
         ),
         expected_output='Evidências numeradas e justificativas para os requisitos.',
@@ -125,6 +131,10 @@ def criar_tarefas(agentes):
             'Compare o currículo adaptado com o original: {curriculo}. '
             'Revise também a coerência com a análise e as recomendações. '
             'Remova informações inventadas, corrija erros e preserve dados originais. '
+            'Não invente nomes de instituições, projetos, empresas ou cargos. '
+            'Se uma informação não estiver presente no original, omita-a. '
+            'Não utilize nomes genéricos como substitutos de informações ausentes. '
+            'Verifique individualmente cada afirmação factual do currículo adaptado. '
             'Aprove somente se o currículo final estiver fiel ao original; '
             'se não conseguir corrigir os problemas, marque aprovado como falso.' + REGRAS
         ),
