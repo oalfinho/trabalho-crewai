@@ -4,7 +4,17 @@ import re
 from crewai import Crew, Process
 
 from agents import criar_agentes_analise, criar_pesquisador
-from models import Pesquisa, ResultadoAnalise, VagaEncontrada, calcular_compatibilidade
+from models import (
+    Pesquisa,
+    ResultadoAnalise,
+    VagaEncontrada,
+    calcular_compatibilidade,
+    AnaliseVaga,
+    Compatibilidade,
+    Adaptacao,
+    Consultoria,
+    Revisao
+)
 from tasks import criar_tarefas, tarefa_pesquisa
 from tools import FerramentaPesquisa
 
@@ -12,8 +22,12 @@ from tools import FerramentaPesquisa
 def obter_saida(tarefa, modelo):
     if tarefa.output is None:
         raise RuntimeError('A tarefa não retornou uma resposta.')
+
     if tarefa.output.pydantic is not None:
-        return modelo.model_validate(tarefa.output.pydantic.model_dump())
+        return modelo.model_validate(
+            tarefa.output.pydantic.model_dump()
+        )
+
     return modelo.model_validate_json(tarefa.output.raw)
 
 
@@ -79,30 +93,85 @@ def pesquisar_oportunidades(cargo: str, empresa: str, localizacao: str,
         if 1 <= i <= len(vagas)
     ]
 
-def analisar_curriculo(vaga: VagaEncontrada, curriculo: str, modelos=None) -> ResultadoAnalise:
+
+def analisar_curriculo(vaga: VagaEncontrada, curriculo: str,
+                       modelos=None) -> ResultadoAnalise:
+
     if not curriculo.strip():
         raise ValueError('Informe um currículo com conteúdo.')
+
     fonte = vaga.conteudo or vaga.descricao
+
     if not fonte.strip():
         raise ValueError('A vaga não possui descrição disponível para análise.')
+
     if len(curriculo) > 20000:
         raise ValueError('O currículo excede o limite de 20 mil caracteres.')
 
     fonte = fonte[:18000]
-    dados_vaga = json.dumps({'titulo': vaga.titulo, 'link': vaga.link, 'conteudo': fonte},
-                            ensure_ascii=False)
+
+    dados_vaga = json.dumps(
+        {
+            'titulo': vaga.titulo,
+            'link': vaga.link,
+            'conteudo': fonte
+        },
+        ensure_ascii=False
+    )
+
     agentes = criar_agentes_analise(modelos)
     tarefas = criar_tarefas(agentes)
-    equipe = Crew(agents=list(agentes.values()), tasks=tarefas,
-                  process=Process.sequential, verbose=False, memory=False, cache=False)
-    equipe.kickoff(inputs={'vaga': dados_vaga, 'curriculo': curriculo})
+
+    equipe = Crew(
+        agents=list(agentes.values()),
+        tasks=tarefas,
+        process=Process.sequential,
+        verbose=False,
+        memory=False,
+        cache=False
+    )
+
+    formatos = [
+        AnaliseVaga,
+        Compatibilidade,
+        Adaptacao,
+        Consultoria,
+        Revisao
+    ]
+
+    entradas = {
+        'vaga': dados_vaga,
+        'curriculo': curriculo
+    }
+
+    for formato in formatos:
+        entradas[f'esquema_{formato.__name__}'] = json.dumps(
+            formato.model_json_schema(),
+            ensure_ascii=False
+        )
+
+    equipe.kickoff(inputs=entradas)
 
     analise, avaliacao, adaptacao, consultoria, revisao = [
-        obter_saida(tarefa, tarefa.output_pydantic) for tarefa in tarefas
+        obter_saida(tarefa, formato)
+        for tarefa, formato in zip(tarefas, formatos)
     ]
-    
-    pontuacao = calcular_compatibilidade(analise, avaliacao, curriculo, fonte)
+
+    pontuacao = calcular_compatibilidade(
+        analise,
+        avaliacao,
+        curriculo,
+        fonte
+    )
+
     if not revisao.curriculo_final.strip():
         revisao.aprovado = False
-    return ResultadoAnalise(vaga=vaga, analise=analise, compatibilidade=pontuacao,
-                            adaptacao=adaptacao, consultoria=consultoria, revisao=revisao)
+
+    return ResultadoAnalise(
+        vaga=vaga,
+        analise=analise,
+        compatibilidade=pontuacao,
+        adaptacao=adaptacao,
+        consultoria=consultoria,
+        revisao=revisao
+    )

@@ -1,4 +1,7 @@
 from crewai import Task
+from typing import Any, Tuple
+from pydantic import ValidationError
+from crewai import TaskOutput
 
 from models import AnaliseVaga, Compatibilidade, Adaptacao, Consultoria, Pesquisa, Revisao
 
@@ -25,10 +28,38 @@ def tarefa_pesquisa(agente):
         expected_output='Índices separados por vírgulas ou NENHUM.',
         agent=agente,
     )
+    
+# Ultimo teste de núcleo deu erro de saída Json, isso aqui é para validar a saída do agente, caso ele retorne algo diferente do esperado.
+
+def validar_resposta(modelo):
+    def validar(saida: TaskOutput) -> Tuple[bool, Any]:
+        try:
+            resultado = modelo.model_validate_json(saida.raw)
+            return True, resultado.model_dump_json()
+        except ValidationError:
+            return False, (
+                'Resposta inválida. Retorne somente um objeto JSON '
+                'que siga o esquema solicitado, sem Markdown.'
+        ) 
+        return validar
+
+def criar_tarefa_validada(modelo, **kwargs):
+    kwargs['expected_output'] += (
+        ' Retorne somente um objeto JSON válido, '
+        'sem Markdown, conforme este esquema: '
+        + '{esquema_' + modelo.__name__ + '}'
+    )
+
+    return Task(
+        **kwargs,
+        guardrail=validar_resposta(modelo),
+        guardrail_max_retries=2
+    )
 
 
 def criar_tarefas(agentes):
-    analise = Task(
+    analise = criar_tarefa_validada( #Substiui os parametros do modelo, description, expected_output, agent e output_pydantic para os valores corretos.
+        modelo=AnaliseVaga,
         description=(
             'Analise a publicação selecionada: {vaga}. '
             'Extraia requisitos obrigatórios e desejáveis distintos. '
@@ -37,9 +68,9 @@ def criar_tarefas(agentes):
         ),
         expected_output='Resumo, responsabilidades e requisitos com citações da fonte.',
         agent=agentes['analista'],
-        output_pydantic=AnaliseVaga,
     )
-    compatibilidade = Task(
+    compatibilidade = criar_tarefa_validada(
+        modelo=Compatibilidade,
         description=(
             'Compare cada requisito da análise, numerado a partir de 1, '
             'com o currículo original: {curriculo}. '
@@ -49,9 +80,9 @@ def criar_tarefas(agentes):
         expected_output='Evidências numeradas e justificativas para os requisitos.',
         agent=agentes['compatibilidade'],
         context=[analise],
-        output_pydantic=Compatibilidade,
     )
-    adaptacao = Task(
+    adaptacao = criar_tarefa_validada(
+        modelo=Adaptacao,
         description=(
             'Adapte o currículo original: {curriculo}. Use a análise e as evidências. '
             'Reorganize seções e destaque experiências e competências existentes. '
@@ -61,9 +92,9 @@ def criar_tarefas(agentes):
         expected_output='Currículo completo adaptado e lista das alterações efetuadas.',
         agent=agentes['especialista'],
         context=[analise, compatibilidade],
-        output_pydantic=Adaptacao,
     )
-    consultoria = Task(
+    consultoria = criar_tarefa_validada(
+        modelo=Consultoria,
         description=(
             'Com base nos requisitos e nas evidências do currículo original: {curriculo}, '
             'proponha estudos e competências para as lacunas identificadas. '
@@ -72,9 +103,9 @@ def criar_tarefas(agentes):
         expected_output='Recomendações e plano de estudos priorizado.',
         agent=agentes['consultor'],
         context=[analise, compatibilidade],
-        output_pydantic=Consultoria,
     )
-    revisao = Task(
+    revisao = criar_tarefa_validada(
+        modelo=Revisao,
         description=(
             'Compare o currículo adaptado com o original: {curriculo}. '
             'Revise também a coerência com a análise e as recomendações. '
@@ -85,6 +116,5 @@ def criar_tarefas(agentes):
         expected_output='Decisão de aprovação, currículo final completo e observações.',
         agent=agentes['revisor'],
         context=[analise, compatibilidade, adaptacao, consultoria],
-        output_pydantic=Revisao,
     )
     return [analise, compatibilidade, adaptacao, consultoria, revisao]
