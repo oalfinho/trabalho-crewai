@@ -31,35 +31,35 @@ execução local, utilizando dados fictícios para demonstração.
 Visualização dos indicadores de pesquisas, compatibilidade
 e acompanhamento das candidaturas.
 
-![Dashboard](docs/screenshots/01-dashboard.webp)
+![Dashboard](docs/screenshots/01-dashboard.png)
 
 ### Pesquisa de oportunidades
 
 Busca de vagas por cargo, empresa e localização, utilizando
 o agente pesquisador integrado à API da Tavily.
 
-![Pesquisa de vagas](docs/screenshots/03-buscar-vagas.webp)
+![Pesquisa de vagas](docs/screenshots/03-buscar-vagas.png)
 
 ### Análise de compatibilidade
 
 Comparação dos requisitos da oportunidade com as evidências
 identificadas no currículo do candidato.
 
-![Compatibilidade](docs/screenshots/05-compatibilidade.webp)
+![Compatibilidade](docs/screenshots/05-compatibilidade.png)
 
 ### Adaptação e revisão do currículo
 
 Currículo adaptado pelos agentes, com revisão das informações
 e possibilidade de exportação em PDF e Word.
 
-![Currículo revisado](docs/screenshots/06-curriculo-revisado.webp)
+![Currículo revisado](docs/screenshots/06-curriculo-revisado.png)
 
 ### Plano de desenvolvimento profissional
 
 Recomendações de aprendizado e plano de estudos direcionado
 às competências exigidas pela oportunidade.
 
-![Plano de estudos](docs/screenshots/07-plano-de-estudos.webp)
+![Plano de estudos](docs/screenshots/07-plano-de-estudos.png)
 
 ## Tecnologias utilizadas
 
