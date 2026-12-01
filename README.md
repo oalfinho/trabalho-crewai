@@ -21,33 +21,73 @@ O projeto demonstra, na prática, a utilização da biblioteca CrewAI para organ
 - Dashboard de compatibilidade e acompanhamento de candidaturas.
 - Configuração individual do modelo de linguagem utilizado por cada agente durante a sessão.
 
+## Demonstração da aplicação
+
+As imagens abaixo apresentam a interface do CareerCrew AI em
+execução local, utilizando dados fictícios para demonstração.
+
+### Dashboard
+
+Visualização dos indicadores de pesquisas, compatibilidade
+e acompanhamento das candidaturas.
+
+![Dashboard](docs/screenshots/01-dashboard.webp)
+
+### Pesquisa de oportunidades
+
+Busca de vagas por cargo, empresa e localização, utilizando
+o agente pesquisador integrado à API da Tavily.
+
+![Pesquisa de vagas](docs/screenshots/03-buscar-vagas.webp)
+
+### Análise de compatibilidade
+
+Comparação dos requisitos da oportunidade com as evidências
+identificadas no currículo do candidato.
+
+![Compatibilidade](docs/screenshots/05-compatibilidade.webp)
+
+### Adaptação e revisão do currículo
+
+Currículo adaptado pelos agentes, com revisão das informações
+e possibilidade de exportação em PDF e Word.
+
+![Currículo revisado](docs/screenshots/06-curriculo-revisado.webp)
+
+### Plano de desenvolvimento profissional
+
+Recomendações de aprendizado e plano de estudos direcionado
+às competências exigidas pela oportunidade.
+
+![Plano de estudos](docs/screenshots/07-plano-de-estudos.webp)
+
 ## Tecnologias utilizadas
 
-| Tecnologia | Finalidade |
-|---|---|
-| Python 3.12 | Desenvolvimento da aplicação |
-| CrewAI | Criação e orquestração dos agentes |
-| Groq / LiteLLM | Acesso aos modelos de linguagem |
-| Tavily | Pesquisa de oportunidades na internet |
-| Streamlit | Interface gráfica e dashboard |
-| SQLite | Persistência local de dados |
-| Pydantic | Estruturação e validação das respostas |
-| PyMuPDF | Leitura e geração de PDFs |
-| python-docx | Leitura e geração de documentos Word |
-| python-dotenv | Carregamento das variáveis de ambiente |
+| Tecnologia     | Finalidade                             |
+| -------------- | -------------------------------------- |
+| Python 3.12    | Desenvolvimento da aplicação           |
+| CrewAI         | Criação e orquestração dos agentes     |
+| Groq / LiteLLM | Acesso aos modelos de linguagem        |
+| Tavily         | Pesquisa de oportunidades na internet  |
+| Streamlit      | Interface gráfica e dashboard          |
+| SQLite         | Persistência local de dados            |
+| Pydantic       | Estruturação e validação das respostas |
+| PyMuPDF        | Leitura e geração de PDFs              |
+| python-docx    | Leitura e geração de documentos Word   |
+| python-dotenv  | Carregamento das variáveis de ambiente |
 
 ## Agentes
 
 O sistema utiliza seis agentes especializados, organizados em duas equipes (`Crew`). A primeira realiza a pesquisa de vagas; a segunda analisa a oportunidade escolhida pelo usuário.
 
-| Agente | Equipe | Responsabilidade |
-|---|---|---|
-| Pesquisador | Pesquisa | Consultar a Tavily e selecionar anúncios relevantes. |
-| Analista de vagas | Análise | Extrair requisitos e responsabilidades da publicação. |
-| Analista de compatibilidade | Análise | Relacionar requisitos a evidências do currículo original. |
-| Especialista em currículos | Análise | Reorganizar e adaptar o currículo, preservando seus fatos. |
-| Consultor de carreira | Análise | Identificar lacunas e propor um plano de estudos. |
-| Revisor | Análise | Revisar a adaptação, corrigir inconsistências e aprovar ou rejeitar o currículo final. |
+| Agente                      | Equipe   | Responsabilidade                                                                       |
+| --------------------------- | -------- | -------------------------------------------------------------------------------------- |
+| Pesquisador                 | Pesquisa | Consultar a Tavily e selecionar anúncios relevantes.                                   |
+| Analista de vagas           | Análise  | Extrair requisitos e responsabilidades da publicação.                                  |
+| Analista de compatibilidade | Análise  | Relacionar requisitos a evidências do currículo original.                              |
+| Especialista em currículos  | Análise  | Reorganizar e adaptar o currículo, preservando seus fatos.                             |
+| Consultor de carreira       | Análise  | Identificar lacunas e propor um plano de estudos.                                      |
+| Revisor                     | Análise  | Revisar a adaptação, corrigir inconsistências e aprovar ou rejeitar o currículo final. |
 
 ## Fluxo de execução
 
@@ -75,17 +115,17 @@ A pesquisa é registrada no banco local antes da análise. A compatibilidade é 
 
 ## Utilização do CrewAI
 
-| Recurso | Aplicação no projeto |
-|---|---|
-| `Agent` | Define o papel, objetivo, contexto e modelo de linguagem de cada agente. |
-| `Task` | Define instruções, agente responsável e formato esperado da resposta. |
-| `Crew` | Organiza os agentes e suas tarefas em equipes independentes. |
-| `Process.sequential` | Executa as tarefas em ordem sequencial dentro de cada equipe. |
-| `BaseTool` | Implementa a ferramenta personalizada `FerramentaPesquisa`, integrada à Tavily. |
-| `LLM` | Configura os modelos de linguagem utilizados por meio da Groq. |
-| `context` | Permite que uma tarefa utilize resultados de tarefas anteriores. |
-| `guardrail` | Valida as respostas JSON das cinco tarefas de análise usando Pydantic e permite até duas novas tentativas em caso de formato inválido. |
-| `kickoff()` | Inicia a execução de uma equipe com os dados de entrada. |
+| Recurso              | Aplicação no projeto                                                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `Agent`              | Define o papel, objetivo, contexto e modelo de linguagem de cada agente.                                                               |
+| `Task`               | Define instruções, agente responsável e formato esperado da resposta.                                                                  |
+| `Crew`               | Organiza os agentes e suas tarefas em equipes independentes.                                                                           |
+| `Process.sequential` | Executa as tarefas em ordem sequencial dentro de cada equipe.                                                                          |
+| `BaseTool`           | Implementa a ferramenta personalizada `FerramentaPesquisa`, integrada à Tavily.                                                        |
+| `LLM`                | Configura os modelos de linguagem utilizados por meio da Groq.                                                                         |
+| `context`            | Permite que uma tarefa utilize resultados de tarefas anteriores.                                                                       |
+| `guardrail`          | Valida as respostas JSON das cinco tarefas de análise usando Pydantic e permite até duas novas tentativas em caso de formato inválido. |
+| `kickoff()`          | Inicia a execução de uma equipe com os dados de entrada.                                                                               |
 
 A equipe de pesquisa retorna índices de oportunidades obtidas pela ferramenta. O Python utiliza esses índices para recuperar os anúncios originais, em vez de aceitar links gerados pelo modelo.
 
@@ -195,13 +235,13 @@ A interface estará disponível em [http://localhost:8501](http://localhost:8501
 
 ## Interface
 
-| Página | Funcionalidade |
-|---|---|
-| Visão geral | Indicadores de pesquisas, análises, compatibilidade e candidaturas. |
-| Buscar vagas | Pesquisa, seleção da oportunidade e importação do currículo. |
+| Página          | Funcionalidade                                                                                |
+| --------------- | --------------------------------------------------------------------------------------------- |
+| Visão geral     | Indicadores de pesquisas, análises, compatibilidade e candidaturas.                           |
+| Buscar vagas    | Pesquisa, seleção da oportunidade e importação do currículo.                                  |
 | Minhas análises | Requisitos, evidências, currículo revisado, plano de estudos e acompanhamento da candidatura. |
-| Histórico | Consulta a pesquisas anteriores e análises salvas. |
-| Configurações | Verificação da presença das chaves e escolha dos modelos por agente. |
+| Histórico       | Consulta a pesquisas anteriores e análises salvas.                                            |
+| Configurações   | Verificação da presença das chaves e escolha dos modelos por agente.                          |
 
 ## Testes
 
@@ -209,16 +249,16 @@ Os scripts estão organizados na pasta `tests/`. Execute os comandos abaixo a pa
 
 Os testes que utilizam Groq ou Tavily exigem chaves válidas e podem consumir a cota das APIs. Alguns scripts são verificações manuais de integração; os testes de banco e exportação utilizam assertivas e diretórios temporários.
 
-| Comando | Finalidade |
-|---|---|
-| `python -m tests.teste_llm` | Verificar a comunicação com a Groq. |
-| `python -m tests.teste_pesquisa` | Testar a equipe de pesquisa com a Tavily. |
-| `python -m tests.teste_analise` | Executar a equipe de análise com dados fictícios. |
-| `python -m tests.teste_guardrail` | Verificar a aceitação de JSON válido e a rejeição de respostas inválidas. |
-| `python -m tests.teste_normalizacao` | Conferir a normalização de textos. |
-| `python -m tests.teste_database` | Testar operações e integridade do banco em um diretório temporário. |
-| `python -m tests.teste_export` | Testar a geração, paginação e salvamento de documentos. |
-| `python -m tests.teste_nucleo` | Executar o fluxo integrado pelo terminal, com persistência e exportação local. |
+| Comando                              | Finalidade                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------ |
+| `python -m tests.teste_llm`          | Verificar a comunicação com a Groq.                                            |
+| `python -m tests.teste_pesquisa`     | Testar a equipe de pesquisa com a Tavily.                                      |
+| `python -m tests.teste_analise`      | Executar a equipe de análise com dados fictícios.                              |
+| `python -m tests.teste_guardrail`    | Verificar a aceitação de JSON válido e a rejeição de respostas inválidas.      |
+| `python -m tests.teste_normalizacao` | Conferir a normalização de textos.                                             |
+| `python -m tests.teste_database`     | Testar operações e integridade do banco em um diretório temporário.            |
+| `python -m tests.teste_export`       | Testar a geração, paginação e salvamento de documentos.                        |
+| `python -m tests.teste_nucleo`       | Executar o fluxo integrado pelo terminal, com persistência e exportação local. |
 
 ## Privacidade e limitações
 
