@@ -1,0 +1,25 @@
+[theme]
+base = "light"
+primaryColor = "#0F766E"
+backgroundColor = "#F5F7FA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#142B40"
+font = "sans serif"
+baseRadius = "0.75rem"
+buttonRadius = "0.5rem"
+borderColor = "#D8E1E8"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#102A43"
+secondaryBackgroundColor = "#1C3B55"
+textColor = "#F1F5F9"
+primaryColor = "#5EEAD4"
+borderColor = "#35536D"
+
+[server]
+address = "127.0.0.1"
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false
