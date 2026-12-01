@@ -3,3 +3,4 @@ python-dotenv
 tavily-python
 PyMuPDF
 python-docx
+streamlit
