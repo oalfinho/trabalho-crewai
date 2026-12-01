@@ -2,6 +2,7 @@ from crewai import Task
 from typing import Any, Tuple
 from pydantic import ValidationError
 from crewai import TaskOutput
+from crewai.lite_agent_output import LiteAgentOutput
 
 from models import AnaliseVaga, Compatibilidade, Adaptacao, Consultoria, Pesquisa, Revisao
 
@@ -16,10 +17,14 @@ def tarefa_pesquisa(agente):
     return Task(
         description=(
             'Use a ferramenta buscar_vagas_reais com confirmar=True. '
-            'Selecione os índices relevantes para {cargo}, '
+            'Selecione oportunidades relevantes para {cargo}, '
             '{empresa}, {localizacao}. '
-            'Priorize anúncios específicos em fontes oficiais. '
-            'Descarte páginas genéricas. '
+            'Aceite somente anúncios de vagas individuais. '
+            'Cada anúncio deve corresponder a uma oportunidade específica. '
+            'Descarte páginas com múltiplas vagas, páginas de pesquisa, '
+            'bancos de talentos e páginas institucionais genéricas. '
+            'Priorize anúncios com descrição de atividades e requisitos. '
+            'Não afirme que uma vaga está aberta sem confirmação. '
             'Retorne somente os índices separados por vírgulas. '
             'Exemplo: 1,3,5. '
             'Caso não encontre resultados relevantes, retorne NENHUM. '
@@ -32,16 +37,19 @@ def tarefa_pesquisa(agente):
 # Ultimo teste de núcleo deu erro de saída Json, isso aqui é para validar a saída do agente, caso ele retorne algo diferente do esperado.
 
 def validar_resposta(modelo):
-    def validar(saida: TaskOutput) -> Tuple[bool, Any]:
+    def validar(saida: TaskOutput | LiteAgentOutput) -> Tuple[bool, Any]: # Adicionado LiteAgentOutput como saída após verificar a doc do CrewAI no github.
+        
         try:
             resultado = modelo.model_validate_json(saida.raw)
             return True, resultado.model_dump_json()
+
         except ValidationError:
             return False, (
                 'Resposta inválida. Retorne somente um objeto JSON '
                 'que siga o esquema solicitado, sem Markdown.'
-        ) 
-        return validar
+            )
+
+    return validar
 
 def criar_tarefa_validada(modelo, **kwargs):
     kwargs['expected_output'] += (
