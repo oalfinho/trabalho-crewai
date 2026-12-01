@@ -12,3 +12,4 @@ __pycache__/
 data/
 uploads/
 exports/
+.venv312/
