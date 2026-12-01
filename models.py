@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+import unicodedata
+
 
 class VagaEncontrada(BaseModel):
     titulo: str
@@ -75,6 +77,14 @@ class ResultadoAnalise(BaseModel):
 
 
 def normalizar(texto: str) -> str:
+    texto = unicodedata.normalize('NFD', texto)
+
+    texto = ''.join(
+        caractere
+        for caractere in texto
+        if not unicodedata.combining(caractere)
+    )
+
     return ' '.join(texto.casefold().split())
 
 
